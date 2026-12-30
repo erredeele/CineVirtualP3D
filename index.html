@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cineplanet 3D · Complejo Interactivo (4 Salas, Lobby, Dulcería y Baños)</title>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- HLS.js para streams .m3u8 -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+  <!-- Import Map oficial para Three.js ES Modules -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Escena 3D (WebGL + CSS3D superpuesto) -->
+  <div id="canvas-container"></div>
+
+  <!-- Barra superior mínima -->
+  <header class="top-hud">
+    <div class="brand-badge">
+      <span class="brand-dot"></span>
+      <span class="brand-name">cineplanet</span>
+      <span class="brand-sep">|</span>
+      <span id="hud-status">Lobby Principal · Exploración libre</span>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-overview" class="hud-btn" title="Volver a vista panorámica (Esc)">🎥 Vista General</button>
+      <button id="btn-toggle-panel" class="hud-btn primary">✕ Ocultar</button>
+    </div>
+  </header>
+
+  <!-- Panel lateral flotante estilo Cineplanet -->
+  <aside id="control-panel" class="control-panel">
+    <div class="panel-section">
+      <h3>🧭 Explorar Complejo</h3>
+      <div class="spot-grid">
+        <button class="spot-btn active" data-spot="lobby">🏛 Lobby</button>
+        <button class="spot-btn" data-spot="boleteria">🎟 Boletería</button>
+        <button class="spot-btn" data-spot="dulceria">🍿 Dulcería</button>
+        <button class="spot-btn" data-spot="pasillo">🚶 Pasillo</button>
+        <button class="spot-btn" data-spot="banos">🚻 Baños</button>
+        <button class="spot-btn highlight" data-spot="sala4"> Sala 04</button>
+        <button class="spot-btn" data-spot="sala1"> Sala 01</button>
+        <button class="spot-btn" data-spot="sala2"> Sala 02</button>
+        <button class="spot-btn" data-spot="sala3"> Sala 03</button>
+      </div>
+    </div>
+
+    <div id="room-media-controls" hidden>
+      <div class="panel-section">
+        <h3 id="room-projector-heading">🎬 Proyector</h3>
+        <p id="media-status" class="media-status">Listo · Pantalla activa</p>
+
+        <label class="file-upload-btn">
+          📁 Cargar Video Local (MP4 / WebM)
+          <input id="input-local-file" type="file" accept="video/mp4,video/webm,video/ogg" hidden />
+        </label>
+
+        <div class="url-row">
+          <input
+            id="input-video-url"
+            type="text"
+            placeholder="URL de YouTube, MP4 o HLS (.m3u8)"
+            autocomplete="off"
+          />
+          <button id="btn-load-url" class="btn-accent">Cargar</button>
+        </div>
+
+        <div class="demo-row">
+          <button
+            class="btn-chip"
+            data-demo-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+          >
+            ▶ Demo MP4
+          </button>
+          <button
+            class="btn-chip"
+            data-demo-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+          >
+            ▶ Demo YouTube
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3 id="room-playback-heading">🎛 Controles de Reproducción</h3>
+        <div class="btn-grid">
+          <button id="btn-play-pause" class="btn-secondary">▶ Reproducir</button>
+          <button id="btn-mute" class="btn-secondary">🔊 Audio</button>
+        </div>
+
+        <div class="slider-row">
+          <label for="range-volume">Volumen</label>
+          <input id="range-volume" type="range" min="0" max="1" step="0.02" value="0.85" />
+        </div>
+
+        <div class="slider-row">
+          <label for="range-seek">Progreso</label>
+          <span id="video-time-label" class="time-label">00:00 / 00:00</span>
+        </div>
+        <input id="range-seek" type="range" min="0" max="1000" value="0" />
+
+        <button id="btn-interact-yt" class="btn-secondary full-width" disabled>
+          🖱 Interactuar con YouTube
+        </button>
+      </div>
+
+      <div class="panel-section">
+        <h3 id="room-lighting-heading">💡 Ambiente de Sala</h3>
+        <div class="btn-grid">
+          <button id="btn-light-mode" class="btn-secondary">🌙 Modo Cine</button>
+          <button id="btn-curtains" class="btn-secondary">🎭 Cerrar Telón</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section help-section">
+      <h3>🕹 Controles</h3>
+      <ul>
+        <li><strong>W A S D / Flechas:</strong> Caminar (<strong>Shift</strong> correr)</li>
+        <li><strong>Arrastrar Mouse:</strong> Mirar alrededor · <strong>Rueda:</strong> Zoom</li>
+        <li><strong>Clic en Quiosco / Dulcería:</strong> Interactuar en Lobby</li>
+        <li><strong>Clic en una butaca:</strong> Sentarse en cualquiera de las cuatro salas</li>
+        <li><strong>Esc:</strong> Vista general</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Tooltip interactivo flotante -->
+  <div id="seat-tooltip" class="seat-tooltip"></div>
+
+  <!-- Notificación temporal -->
+  <div id="toast-msg" class="toast-msg"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
