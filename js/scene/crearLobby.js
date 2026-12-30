@@ -189,6 +189,18 @@ export function crearLobby(scene, texturas) {
     root.add(poster);
   });
 
+  // Pósteres de películas en la pared lateral Este del Lobby
+  [
+    { z: 19.5, texture: texturas.complex.moviePosters.conjuro },
+    { z: 24.0, texture: texturas.complex.moviePosters.nocheSinPaz },
+    { z: 28.5, texture: texturas.complex.moviePosters.olaya }
+  ].forEach(({ z, texture }) => {
+    const poster = crearPanelCineplanet(texture, matMetal, 1.45, 2.9);
+    poster.rotation.y = -Math.PI / 2;
+    poster.position.set(lobby.maxX - 0.08, FLOOR_LEVEL + 2.75, z);
+    root.add(poster);
+  });
+
   // ---------------------------------------------------------------------------
   // 2. FACHADA PANORÁMICA DE VIDRIO (Z = 31.5) Y PASEO EXTERIOR
   // ---------------------------------------------------------------------------
@@ -549,50 +561,46 @@ export function crearLobby(scene, texturas) {
   });
 
   // ---------------------------------------------------------------------------
-  // 7. ISLAS DE SILLONES LOUNGE, PLANTAS Y PÓSTERS DEL LOBBY
+  // 7. BANCOS DE ESPERA DEL LOBBY, IGUALES A LOS DEL PASILLO
   // ---------------------------------------------------------------------------
-  const matSofa = new THREE.MeshStandardMaterial({
+  const matSeat = new THREE.MeshStandardMaterial({
     map: texturas.velvet.map,
     color: 0x1e3a8a,
-    roughness: 0.8
+    roughness: 0.72,
+    metalness: 0.08
   });
 
-  [-22.5, -9.5].forEach((sx, idx) => {
-    const island = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 1.1), matSofa);
-    base.position.set(0, 0.21, 0);
-    island.add(base);
+  [-25.5, -6.5].forEach((benchX, index) => {
+    const bench = new THREE.Group();
+    bench.name = `BancoLobby_${index + 1}`;
 
-    const back = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, 0.22), matSofa);
-    back.position.set(0, 0.62, 0);
-    island.add(back);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.18, 0.72), matSeat);
+    seat.position.set(0, 0.58, 0);
+    bench.add(seat);
 
-    // Mesita auxiliar lateral
-    const sideT = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.46, 16), matWood);
-    sideT.position.set(idx === 0 ? -1.75 : 1.75, 0.23, 0);
-    island.add(sideT);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.82, 0.16), matSeat);
+    back.position.set(0, 1.05, 0.38);
+    bench.add(back);
 
-    // Maceta ornamental con planta verde
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.58, 12), matNavy);
-    pot.position.set(idx === 0 ? 1.75 : -1.75, 0.29, 0);
-    island.add(pot);
+    [-1.62, 1.62].forEach((sideX) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.72), matMetal);
+      arm.position.set(sideX, 0.78, -0.12);
+      bench.add(arm);
 
-    const foliage = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.42, 1),
-      new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.78 })
-    );
-    foliage.position.set(idx === 0 ? 1.75 : -1.75, 0.85, 0);
-    island.add(foliage);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.18), matMetal);
+      leg.position.set(sideX * 0.82, 0.26, 0);
+      bench.add(leg);
+    });
 
-    island.position.set(sx, FLOOR_LEVEL, 26.2);
-    root.add(island);
+    bench.position.set(benchX, FLOOR_LEVEL, 26.2);
+    root.add(bench);
 
     colliders.push({
-      name: `Lounge_${idx}`,
-      minX: sx - 2.15,
-      maxX: sx + 2.15,
-      minZ: 25.45,
-      maxZ: 26.95
+      name: `BancoLobby_${index + 1}`,
+      minX: benchX - 1.55,
+      maxX: benchX + 1.55,
+      minZ: 25.75,
+      maxZ: 27.15
     });
   });
 

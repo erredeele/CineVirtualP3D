@@ -573,7 +573,15 @@ export function cargarTexturas(renderer) {
       repeatY: 2
     }),
     carteleraHorarios: crearCarteleraHorarios(),
-    menuDulceria: crearMenuDulceria()
+    menuDulceria: crearMenuDulceria(),
+    moviePosters: {
+      doomsday: cargarTex(loader, "PosterDoomsday.jpg", { isColor: true, anisotropy: maxAniso, fallbackColor: "#10224a" }),
+      dune: cargarTex(loader, "PosterDunePart3.jpg", { isColor: true, anisotropy: maxAniso, fallbackColor: "#10224a" }),
+      conjuro: cargarTex(loader, "PosterElConjuro.jpg", { isColor: true, anisotropy: maxAniso, fallbackColor: "#10224a" }),
+      nocheSinPaz: cargarTex(loader, "PosterNocheSinPaz.jpg", { isColor: true, anisotropy: maxAniso, fallbackColor: "#10224a" }),
+      olaya: cargarTex(loader, "PosterOlaya.jpg", { isColor: true, anisotropy: maxAniso, fallbackColor: "#10224a" }),
+      spiderman: cargarTex(loader, "PosterSpiderman.jpg", { isColor: true, anisotropy: maxAniso, fallbackColor: "#10224a" })
+    }
   };
 
   return {
