@@ -69,13 +69,6 @@ export function crearSalasExtras(scene, texturas) {
     metalness: 0.8
   });
 
-  const exitMat = new THREE.MeshStandardMaterial({
-    map: texturas.brand.exitSign,
-    emissiveMap: texturas.brand.exitSign,
-    emissive: new THREE.Color(0x22c55e),
-    emissiveIntensity: 1.25,
-    roughness: 0.2
-  });
 
   const extraSalas = SALAS_CONFIG.filter((s) => !s.isMain);
   const ledMaterials = {};
@@ -449,27 +442,6 @@ export function crearSalasExtras(scene, texturas) {
       },
       initialScreenTexture: texturas.brand.welcome,
       initialSourceLabel: "Pantalla de bienvenida Cineplanet"
-    });
-
-    // Puertas y letreros de salida en los laterales
-    const exitZ = frontZ + 4.25;
-    [-1, 1].forEach((side) => {
-      const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 1.05), matMatteBlack);
-      exitDoor.position.set(centerX + side * (halfW - 0.04), 1.125, exitZ);
-      salaGroup.add(exitDoor);
-
-      const exitBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.72), matMetal);
-      exitBar.position.set(centerX + side * (halfW - 0.11), 1.05, exitZ);
-      salaGroup.add(exitBar);
-
-      const signBox = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.86), matMatteBlack);
-      signBox.position.set(centerX + side * (halfW - 0.07), 2.58, exitZ);
-      salaGroup.add(signBox);
-
-      const signFace = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.29), exitMat);
-      signFace.position.set(centerX + side * (halfW - 0.13), 2.58, exitZ);
-      signFace.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
-      salaGroup.add(signFace);
     });
 
     root.add(salaGroup);

@@ -97,7 +97,7 @@ export function crearPasilloYBanios(scene, texturas) {
 
   // Líneas LED guía en zócalos Norte y Sur
   const northFloorLed = new THREE.Mesh(new THREE.BoxGeometry(pWidth - 1.0, 0.04, 0.04), blueLed);
-  northFloorLed.position.set(pCenterX, FLOOR_LEVEL + 0.18, pasillo.minZ + 0.34);
+  northFloorLed.position.set(pCenterX, FLOOR_LEVEL + 0.02, pasillo.minZ + 0.34);
   root.add(northFloorLed);
 
   const pCeiling = new THREE.Mesh(new THREE.BoxGeometry(pWidth, 0.25, pDepth + 0.6), matCeiling);
@@ -190,15 +190,56 @@ export function crearPasilloYBanios(scene, texturas) {
   root.add(southTop);
 
   [
-    pasillo.minX + (lobbyOpenMinX - pasillo.minX) * 0.28,
-    pasillo.minX + (lobbyOpenMinX - pasillo.minX) * 0.68,
-    lobbyOpenMaxX + (pasillo.maxX - lobbyOpenMaxX) * 0.38,
-    lobbyOpenMaxX + (pasillo.maxX - lobbyOpenMaxX) * 0.82
-  ].forEach((posterX) => {
-    const poster = crearPanelCineplanet(texturas.brand.panel, matMetal);
+    { x: -48.5, texture: texturas.complex.moviePosters.doomsday },
+    { x: -31.0, texture: texturas.complex.moviePosters.dune },
+    { x: -6.5, texture: texturas.complex.moviePosters.spiderman }
+  ].forEach(({ x, texture }) => {
+    const poster = crearPanelCineplanet(texture, matMetal, 1.45, 2.9);
     poster.rotation.y = Math.PI;
-    poster.position.set(posterX, FLOOR_LEVEL + 2.75, 16.0);
+    poster.position.set(x, FLOOR_LEVEL + 2.75, 16.0);
     root.add(poster);
+  });
+
+  // Bancos de espera distribuidos junto a la pared Sur del pasillo
+  const matSeat = new THREE.MeshStandardMaterial({
+    map: texturas.velvet.map,
+    color: 0x1e3a8a,
+    roughness: 0.72,
+    metalness: 0.08
+  });
+
+  [-52.5, -40.0, -24.0, -8.0, 11.0].forEach((benchX, index) => {
+    const bench = new THREE.Group();
+    bench.name = `BancoPasillo_${index + 1}`;
+
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.18, 0.72), matSeat);
+    seat.position.set(0, 0.58, 0);
+    bench.add(seat);
+
+    const back = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.82, 0.16), matSeat);
+    back.position.set(0, 1.05, 0.38);
+    bench.add(back);
+
+    [-1.62, 1.62].forEach((sideX) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.72), matMetal);
+      arm.position.set(sideX, 0.78, -0.12);
+      bench.add(arm);
+
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.18), matMetal);
+      leg.position.set(sideX * 0.82, 0.26, 0);
+      bench.add(leg);
+    });
+
+    bench.position.set(benchX, FLOOR_LEVEL, 14.55);
+    root.add(bench);
+
+    colliders.push({
+      name: `BancoPasillo_${index + 1}`,
+      minX: benchX - 1.55,
+      maxX: benchX + 1.55,
+      minZ: 14.10,
+      maxZ: 15.15
+    });
   });
 
   // ---------------------------------------------------------------------------

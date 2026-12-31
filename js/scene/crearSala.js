@@ -466,33 +466,6 @@ export function crearSala(scene, texturas) {
     group.add(spk);
   });
 
-  const exitMat = new THREE.MeshStandardMaterial({
-    map: texturas.brand.exitSign,
-    emissiveMap: texturas.brand.exitSign,
-    emissive: new THREE.Color(0x22c55e),
-    emissiveIntensity: 1.35,
-    roughness: 0.2
-  });
-
-  [-1, 1].forEach((side) => {
-    const exZ = -5.75;
-    const exDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 1.05), matMatteBlack);
-    exDoor.position.set(side * (halfWidth - 0.04), 1.125, exZ);
-    group.add(exDoor);
-
-    const exBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.72), matBrushedMetal);
-    exBar.position.set(side * (halfWidth - 0.11), 1.05, exZ);
-    group.add(exBar);
-
-    const signBox = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.86), matMatteBlack);
-    signBox.position.set(side * (halfWidth - 0.07), 2.58, exZ);
-    group.add(signBox);
-
-    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.29), exitMat);
-    signFace.position.set(side * (halfWidth - 0.13), 2.58, exZ);
-    signFace.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
-    group.add(signFace);
-  });
 
   scene.add(group);
 
